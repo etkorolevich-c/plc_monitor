@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Upgrade pip
+        shell: bash
+        run: python -m pip install --upgrade pip
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [[ -f requirements.txt ]]; then
+            echo "Installing runtime deps from requirements.txt"
+            pip install -r requirements.txt
+          else
+            echo "No requirements.txt found; continuing with dev tools only"
+          fi
+          pip install pytest ruff black
+
+      - name: Lint (ruff)
+        shell: bash
+        run: ruff check .
+
+      - name: Format check (black)
+        shell: bash
+        run: black --check .
+
+      - name: Run tests
+        shell: bash
+        run: pytest -q
